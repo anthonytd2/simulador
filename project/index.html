@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador de Propostas Bionova</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="formulario-container" class="container">
+        <div class="card">
+          <div class="header">
+            <h1>Simulador de Propostas Bionova</h1>
+            <p class="subtitle">Ferramenta de Simulação Comercial - Energia Solar</p>
+          </div>
+
+          <form id="simulador-form">
+            <div class="form-section">
+              <h2>Dados do Cliente</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="clienteNome">Nome do Cliente *</label>
+                  <input type="text" id="clienteNome" required />
+                </div>
+                <div class="form-group">
+                  <label for="clienteUC">Número da Unidade Consumidora *</label>
+                  <input type="text" id="clienteUC" required />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2>Parâmetros da Simulação</h2>
+              <div class="form-group">
+                <label for="descontoBionova">Percentual de Desconto Bionova (%) *</label>
+                <input type="number" id="descontoBionova" min="0" max="100" step="0.1" value="20" required />
+              </div>
+            </div>
+
+            <div class="form-section">
+              <h2>Componentes da Fatura do Cliente</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="consumoKwh">Consumo de Energia (kWh) *</label>
+                  <input type="number" id="consumoKwh" min="0" step="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="valorTusd">Valor do TUSD (R$) *</label>
+                  <input type="number" id="valorTusd" min="0" step="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="valorTe">Valor da Energia - TE (R$) *</label>
+                  <input type="number" id="valorTe" min="0" step="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="valorBandeira">Valor da Bandeira Tarifária (R$)</label>
+                  <input type="number" id="valorBandeira" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                  <label for="valorIluminacao">Valor da Iluminação Pública (R$)</label>
+                  <input type="number" id="valorIluminacao" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                  <label for="valorOutros">Valor de Juros/Multas/Outros (R$)</label>
+                  <input type="number" id="valorOutros" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" id="gerarBtn" class="btn-primary">Gerar Simulação</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="relatorio-container" class="container" style="display: none;">
+        <div class="card">
+          <div id="proposta-visual">
+            <div class="proposta-header">
+              <h1>Proposta Comercial Bionova</h1>
+              <div class="proposta-info">
+                <div class="info-item">
+                  <span class="label">Cliente:</span>
+                  <span id="rel-clienteNome" class="value"></span>
+                </div>
+                <div class="info-item">
+                  <span class="label">UC:</span>
+                  <span id="rel-clienteUC" class="value"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tabela-comparativa">
+              <h2>Análise Comparativa</h2>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Cenário Atual</th>
+                    <th>Cenário Bionova</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Consumo (kWh)</td>
+                    <td id="rel-consumo-atual"></td>
+                    <td id="rel-consumo-novo"></td>
+                  </tr>
+                  <tr>
+                    <td>TUSD</td>
+                    <td id="rel-tusd-atual"></td>
+                    <td id="rel-tusd-novo"></td>
+                  </tr>
+                  <tr>
+                    <td>Tarifa de Energia (TE)</td>
+                    <td id="rel-te-atual"></td>
+                    <td id="rel-te-novo"></td>
+                  </tr>
+                  <tr>
+                    <td>Bandeira Tarifária</td>
+                    <td id="rel-bandeira-atual"></td>
+                    <td id="rel-bandeira-novo"></td>
+                  </tr>
+                  <tr>
+                    <td>Iluminação Pública</td>
+                    <td id="rel-iluminacao-atual"></td>
+                    <td id="rel-iluminacao-novo"></td>
+                  </tr>
+                  <tr>
+                    <td>Outros (Juros/Multas)</td>
+                    <td id="rel-outros-atual"></td>
+                    <td id="rel-outros-novo"></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Fatura da Distribuidora</strong></td>
+                    <td id="rel-fatura-distribuidora-atual"></td>
+                    <td id="rel-fatura-distribuidora-novo"></td>
+                  </tr>
+                  <tr class="destaque">
+                    <td><strong>Pagamento à Usina Bionova</strong></td>
+                    <td>-</td>
+                    <td id="rel-pagamento-usina"></td>
+                  </tr>
+                  <tr class="total">
+                    <td><strong>TOTAL</strong></td>
+                    <td id="rel-total-atual"></td>
+                    <td id="rel-total-novo"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="economia-destaque">
+              <h2>Economia Mensal Real</h2>
+              <div class="economia-valor" id="rel-economia-real"></div>
+              <p class="economia-descricao">Valor que o cliente economiza mensalmente</p>
+            </div>
+
+            <div class="detalhes-calculo">
+              <h3>Detalhes do Cálculo</h3>
+              <div class="calculo-grid">
+                <div class="calculo-item">
+                  <span class="calculo-label">Economia Bruta:</span>
+                  <span id="rel-economia-bruta" class="calculo-valor"></span>
+                </div>
+                <div class="calculo-item">
+                  <span class="calculo-label">Desconto Bionova:</span>
+                  <span id="rel-percentual-desconto" class="calculo-valor"></span>
+                </div>
+                <div class="calculo-item">
+                  <span class="calculo-label">Economia Real:</span>
+                  <span id="rel-economia-real-calc" class="calculo-valor"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="controles-interativos">
+            <h3>Ajustes da Proposta</h3>
+            <div class="form-group">
+              <label for="ajusteDesconto">Percentual de Desconto Bionova (%):</label>
+              <div class="input-with-display">
+                <input type="number" id="ajusteDesconto" min="0" max="100" step="0.1" />
+                <span class="valor-atual" id="display-desconto"></span>
+              </div>
+            </div>
+            <div class="acoes-relatorio">
+              <button id="pdfBtn" class="btn-primary">Baixar PDF</button>
+              <button id="voltarBtn" class="btn-secondary">Nova Simulação</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
