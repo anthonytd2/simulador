@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador de Propostas Bionova</title>
+    <style>
+      /* GERAL E FUNDO */
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #f4f7fc !important; /* FUNDO CINZA CLARO */
+        color: #343a40 !important;
+        line-height: 1.6 !important;
+      }
+
+      #app {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding: 2rem 1rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 900px;
+      }
+
+      /* CARD PRINCIPAL */
+      .card {
+        background: #ffffff !important;
+        border-radius: 12px !important;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+        padding: 2.5rem !important;
+        border-top: 5px solid #003366 !important; /* AZUL ESCURO */
+        margin-bottom: 1.5rem !important;
+      }
+
+      /* CABEÇALHO DO FORMULÁRIO */
+      .header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+      }
+      .logo-form {
+        max-width: 280px;
+        margin-bottom: 1rem;
+      }
+      .header h1 {
+        color: #003366 !important; /* AZUL ESCURO */
+        margin: 0;
+        font-size: 2rem;
+        font-weight: 700;
+      }
+
+      /* SEÇÕES DO FORMULÁRIO */
+      .form-section h2 {
+        font-size: 1.3rem !important;
+        color: #003366 !important;
+        margin-top: 2rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #f0f2f5;
+        margin-bottom: 1.5rem;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 1.25rem 1.5rem;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+      }
+      .form-group label {
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #495057;
+      }
+      .form-group input {
+        padding: 0.8rem 1rem;
+        border: 1px solid #ced4da;
+        border-radius: 5px;
+        font-size: 1rem;
+        transition: all 0.2s ease-in-out;
+      }
+      .form-group input:focus {
+        outline: none;
+        border-color: #00cc66 !important; /* VERDE */
+        box-shadow: 0 0 0 3px rgba(0, 204, 102, 0.2);
+      }
+
+      /* BOTÕES */
+      .btn-primary, .btn-secondary {
+        padding: 0.9rem 1.5rem; border: none; border-radius: 5px; font-size: 1rem; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s ease-in-out;
+      }
+      .btn-primary {
+        background-color: #00cc66 !important; /* VERDE VIBRANTE */
+        color: #fff !important;
+        width: 100%;
+        margin-top: 2rem;
+      }
+      .btn-primary:hover {
+        background-color: #00b359 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0, 204, 102, 0.2);
+      }
+      .btn-secondary { background-color: #6c757d; color: #fff; }
+      .btn-secondary:hover { background-color: #5a6268; }
+
+      /* ESTILOS DA PROPOSTA (PARA TELA E PDF) */
+      #proposta-visual {
+        background: #fff !important;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif !important;
+        color: #333 !important;
+        line-height: 1.6 !important;
+        padding: 20mm 15mm !important;
+      }
+      .proposta-header {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
+        border-bottom: 3px solid #003366 !important;
+        padding-bottom: 20px !important;
+        margin-bottom: 30px !important;
+      }
+      .logo-relatorio { max-width: 200px !important; }
+      .proposta-info { text-align: right !important; font-size: 12pt !important; }
+      .info-item { margin-bottom: 5px !important; }
+      .info-item .label { font-weight: bold !important; }
+      .tabela-comparativa h2 {
+        text-align: center !important;
+        color: #003366 !important;
+        font-size: 18pt !important;
+        margin-bottom: 25px !important;
+      }
+      .tabela-comparativa table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        font-size: 11pt !important;
+      }
+      .tabela-comparativa th, .tabela-comparativa td {
+        padding: 14px !important;
+        text-align: center !important;
+        border-bottom: 1px solid #dee2e6 !important;
+      }
+      .tabela-comparativa th { background-color: #f8f9fa !important; font-weight: 600 !important; }
+      .tabela-comparativa td:first-child { text-align: left !important; }
+      .tabela-comparativa .destaque td { background-color: #e9ecef !important; }
+      .tabela-comparativa .total td { font-weight: 700 !important; font-size: 13pt !important; color: #003366 !important; }
+      .economia-destaque {
+        background-color: #e6f9f0 !important;
+        text-align: center !important;
+        padding: 30px !important;
+        margin-top: 40px !important;
+        border-radius: 8px !important;
+      }
+      .economia-destaque h2 { margin: 0 0 10px 0 !important; color: #005a34 !important; font-size: 16pt !important; }
+      .economia-destaque .economia-valor { font-size: 32pt !important; font-weight: 700 !important; color: #00cc66 !important; }
+      .proposta-footer { margin-top: 50px; text-align: center; font-size: 9pt; color: #6c757d; border-top: 1px solid #dee2e6; padding-top: 20px; }
+      .controles-card { border-top: 5px solid #00cc66 !important; }
+      .controles-interativos { text-align: center; }
+      .controles-interativos .form-group { display: inline-block; margin-right: 1rem; }
+      .acoes-relatorio { display: inline-flex; gap: 1rem; vertical-align: bottom; }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <section id="formulario-container" class="container">
+        <div class="card">
+          <div class="header">
+            <img src="/LOGO.jpg" alt="Logo Bionova" class="logo-form">
+            <h1>Simulador de Propostas</h1>
+          </div>
+          <form id="simulador-form" novalidate>
+            <div class="form-section">
+              <h2>Dados do Cliente</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="clienteNome">Nome do Cliente *</label>
+                  <input type="text" id="clienteNome" required />
+                </div>
+                <div class="form-group">
+                  <label for="clienteUC">Unidade Consumidora *</label>
+                  <input type="text" id="clienteUC" required />
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h2>Parâmetros da Simulação</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="descontoBionova">Desconto Bionova (%) *</label>
+                  <input type="number" id="descontoBionova" min="0" max="100" step="0.1" value="20" required />
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <h2>Componentes da Fatura Atual</h2>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="consumoKwh">Consumo (kWh) *</label>
+                  <input type="number" id="consumoKwh" min="0" step="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="valorTusd">Valor do TUSD (R$) *</label>
+                  <input type="number" id="valorTusd" min="0" step="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="valorTe">Valor da Energia (TE) (R$) *</label>
+                  <input type="number" id="valorTe" min="0" step="0.01" required />
+                </div>
+                <div class="form-group">
+                  <label for="valorBandeira">Bandeira Tarifária (R$)</label>
+                  <input type="number" id="valorBandeira" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                  <label for="valorIluminacao">Iluminação Pública (R$)</label>
+                  <input type="number" id="valorIluminacao" min="0" step="0.01" value="0" />
+                </div>
+                <div class="form-group">
+                  <label for="valorOutros">Juros/Multas/Outros (R$)</label>
+                  <input type="number" id="valorOutros" min="0" step="0.01" value="0" />
+                </div>
+              </div>
+            </div>
+            <button type="submit" id="gerarBtn" class="btn-primary">Gerar Simulação</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="relatorio-container" class="container" style="display: none;">
+        <div class="card">
+            <div id="proposta-visual">
+                <div class="proposta-header">
+                    <img src="/LOGO.jpg" alt="Logo Bionova" class="logo-relatorio">
+                    <div class="proposta-info">
+                        <div class="info-item">
+                        <span class="label">Cliente:</span>
+                        <span id="rel-clienteNome" class="value"></span>
+                        </div>
+                        <div class="info-item">
+                        <span class="label">UC:</span>
+                        <span id="rel-clienteUC" class="value"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tabela-comparativa">
+                    <h2>Análise Comparativa</h2>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Cenário Atual</th>
+                            <th>Cenário Bionova</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>Consumo (kWh)</td>
+                            <td id="rel-consumo-atual"></td>
+                            <td id="rel-consumo-novo"></td>
+                        </tr>
+                        <tr>
+                            <td>TUSD</td>
+                            <td id="rel-tusd-atual"></td>
+                            <td id="rel-tusd-novo"></td>
+                        </tr>
+                        <tr>
+                            <td>Tarifa de Energia (TE)</td>
+                            <td id="rel-te-atual"></td>
+                            <td id="rel-te-novo"></td>
+                        </tr>
+                        <tr>
+                            <td>Bandeira Tarifária</td>
+                            <td id="rel-bandeira-atual"></td>
+                            <td id="rel-bandeira-novo"></td>
+                        </tr>
+                        <tr>
+                            <td>Iluminação Pública</td>
+                            <td id="rel-iluminacao-atual"></td>
+                            <td id="rel-iluminacao-novo"></td>
+                        </tr>
+                        <tr>
+                            <td>Outros (Juros/Multas)</td>
+                            <td id="rel-outros-atual"></td>
+                            <td id="rel-outros-novo"></td>
+                        </tr>
+                        <tr class="destaque">
+                            <td><strong>Fatura da Distribuidora</strong></td>
+                            <td id="rel-fatura-distribuidora-atual"></td>
+                            <td id="rel-fatura-distribuidora-novo"></td>
+                        </tr>
+                        <tr class="destaque">
+                            <td><strong>Pagamento à Usina Bionova</strong></td>
+                            <td>-</td>
+                            <td id="rel-pagamento-usina"></td>
+                        </tr>
+                        <tr class="total">
+                            <td><strong>CUSTO TOTAL</strong></td>
+                            <td id="rel-total-atual"></td>
+                            <td id="rel-total-novo"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="economia-destaque">
+                    <h2>Economia Mensal Real</h2>
+                    <div class="economia-valor" id="rel-economia-real"></div>
+                </div>
+                <div class="proposta-footer">
+                    <p>Proposta válida por 15 dias. A BIONOVA se coloca à disposição para esclarecimentos.</p>
+                    <p><strong>BIONOVA SISTEMAS FOTOVOLTAICO LTDA</strong></p>
+                </div>
+            </div>
+        </div>
+        <div class="card controles-card">
+            <div class="controles-interativos">
+                <div class="form-group">
+                    <label for="ajusteDesconto">Ajustar Desconto Bionova (%):</label>
+                    <input type="number" id="ajusteDesconto" min="0" max="100" step="0.1" />
+                </div>
+                <div class="acoes-relatorio">
+                    <button id="pdfBtn" class="btn-primary">Baixar PDF</button>
+                    <button id="voltarBtn" class="btn-secondary">Nova Simulação</button>
+                </div>
+            </div>
+        </div>
+      </section>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script type="module">
+      const formularioContainer = document.getElementById('formulario-container');
+      const relatorioContainer = document.getElementById('relatorio-container');
+      const simuladorForm = document.getElementById('simulador-form');
+      const pdfBtn = document.getElementById('pdfBtn');
+      const voltarBtn = document.getElementById('voltarBtn');
+      const ajusteDescontoInput = document.getElementById('ajusteDesconto');
+
+      let dadosSimulacaoGlobal = {};
+
+      const formatoMoeda = (valor) => {
+        const numero = parseFloat(valor);
+        if (isNaN(numero)) return "R$ 0,00";
+        return numero.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      };
+
+      function preencherRelatorio(dados) {
+        document.getElementById('rel-clienteNome').textContent = dados.clienteNome;
+        document.getElementById('rel-clienteUC').textContent = dados.clienteUC;
+        document.getElementById('rel-consumo-atual').textContent = `${dados.consumoKwh} kWh`;
+        document.getElementById('rel-tusd-atual').textContent = formatoMoeda(dados.valorTusd);
+        document.getElementById('rel-te-atual').textContent = formatoMoeda(dados.valorTe);
+        document.getElementById('rel-bandeira-atual').textContent = formatoMoeda(dados.valorBandeira);
+        document.getElementById('rel-iluminacao-atual').textContent = formatoMoeda(dados.valorIluminacao);
+        document.getElementById('rel-outros-atual').textContent = formatoMoeda(dados.valorOutros);
+        document.getElementById('rel-fatura-distribuidora-atual').textContent = formatoMoeda(dados.faturaAtual);
+        document.getElementById('rel-total-atual').textContent = formatoMoeda(dados.faturaAtual);
+        document.getElementById('rel-consumo-novo').textContent = `${dados.consumoKwh} kWh`;
+        document.getElementById('rel-tusd-novo').textContent = formatoMoeda(dados.novoTusd);
+        document.getElementById('rel-te-novo').textContent = formatoMoeda(0);
+        document.getElementById('rel-bandeira-novo').textContent = formatoMoeda(0);
+        document.getElementById('rel-iluminacao-novo').textContent = formatoMoeda(dados.valorIluminacao);
+        document.getElementById('rel-outros-novo').textContent = formatoMoeda(dados.valorOutros);
+        document.getElementById('rel-fatura-distribuidora-novo').textContent = formatoMoeda(dados.novaFaturaDistribuidora);
+        document.getElementById('rel-pagamento-usina').textContent = formatoMoeda(dados.pagamentoUsina);
+        document.getElementById('rel-total-novo').textContent = formatoMoeda(dados.novoCustoTotal);
+        document.getElementById('rel-economia-real').textContent = formatoMoeda(dados.economiaReal);
+        ajusteDescontoInput.value = dados.descontoBionova;
+      }
+
+      function calcularSimulacao(descontoPercentual) {
+        const dadosBase = dadosSimulacaoGlobal;
+        const FATOR_DESCONTO_TUSD = 0.3068; 
+        const novoTusd = dadosBase.valorTusd * (1 - FATOR_DESCONTO_TUSD);
+        const novaFaturaDistribuidora = novoTusd + dadosBase.valorIluminacao + dadosBase.valorOutros;
+        let economiaBruta = dadosBase.faturaAtual - novaFaturaDistribuidora;
+        if (economiaBruta < 0) economiaBruta = 0;
+        const pagamentoUsina = economiaBruta * (1 - (descontoPercentual / 100));
+        const economiaReal = economiaBruta - pagamentoUsina;
+        const novoCustoTotal = novaFaturaDistribuidora + pagamentoUsina;
+        return { ...dadosBase, novoTusd, novaFaturaDistribuidora, pagamentoUsina, economiaReal, novoCustoTotal, descontoBionova: descontoPercentual };
+      }
+
+      simuladorForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        dadosSimulacaoGlobal = {
+          clienteNome: document.getElementById('clienteNome').value,
+          clienteUC: document.getElementById('clienteUC').value,
+          consumoKwh: parseFloat(document.getElementById('consumoKwh').value) || 0,
+          valorTusd: parseFloat(document.getElementById('valorTusd').value) || 0,
+          valorTe: parseFloat(document.getElementById('valorTe').value) || 0,
+          valorBandeira: parseFloat(document.getElementById('valorBandeira').value) || 0,
+          valorIluminacao: parseFloat(document.getElementById('valorIluminacao').value) || 0,
+          valorOutros: parseFloat(document.getElementById('valorOutros').value) || 0,
+        };
+        dadosSimulacaoGlobal.faturaAtual = dadosSimulacaoGlobal.valorTusd + dadosSimulacaoGlobal.valorTe + dadosSimulacaoGlobal.valorBandeira + dadosSimulacaoGlobal.valorIluminacao + dadosSimulacaoGlobal.valorOutros;
+        const descontoInicial = parseFloat(document.getElementById('descontoBionova').value) || 0;
+        const resultados = calcularSimulacao(descontoInicial);
+        preencherRelatorio(resultados);
+        formularioContainer.style.display = 'none';
+        relatorioContainer.style.display = 'block';
+      });
+
+      ajusteDescontoInput.addEventListener('input', (e) => {
+        const novoDesconto = parseFloat(e.target.value) || 0;
+        const resultados = calcularSimulacao(novoDesconto);
+        preencherRelatorio(resultados);
+      });
+
+      voltarBtn.addEventListener('click', () => {
+        relatorioContainer.style.display = 'none';
+        formularioContainer.style.display = 'block';
+        simuladorForm.reset();
+      });
+
+      pdfBtn.addEventListener('click', () => {
+        const proposta = document.getElementById('proposta-visual');
+        const clienteNome = document.getElementById('rel-clienteNome').textContent || 'cliente';
+        const options = {
+            margin: 0,
+            filename: `Proposta-Bionova-${clienteNome}.pdf`,
+            image: { type: 'jpeg', quality: 1.0 },
+            html2canvas: { scale: 3, useCORS: true },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        html2pdf().from(proposta).set(options).save();
+      });
+    </script>
+  </body>
+</html>
